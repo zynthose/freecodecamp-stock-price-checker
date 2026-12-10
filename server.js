@@ -1,14 +1,22 @@
 "use strict";
 
 const express = require("express");
+const helmet = require("helmet");
 const apiRouter = require("./routes/api");
 const app = express();
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'");
   next();
 });
+
+app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'"]
+  }
+}));
 
 app.use("/api", apiRouter);
 app.get("/", (req, res) => res.type("html").send("<!doctype html><title>Stock Price Checker</title><h1>Stock Price Checker API</h1>"));
