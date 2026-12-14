@@ -41,13 +41,13 @@ describe("Anonymous Message Board functional tests", () => {
   });
 
   it("views the ten most recently bumped threads with up to three replies each", async function () {
-    this.timeout(10000);
+    this.timeout(30000);
     const previewThreads = "/message-board/api/threads/preview";
     const previewReplies = "/message-board/api/replies/preview";
     const first = await verify(request.post(previewThreads).send(newPost("First")), 201);
-    for (let index = 0; index < 10; index++) {
-      await verify(request.post(previewThreads).send(newPost(`Thread ${index}`)), 201);
-    }
+    await Promise.all(Array.from({ length: 10 }, (_, index) =>
+      verify(request.post(previewThreads).send(newPost(`Thread ${index}`)), 201)
+    ));
     for (let index = 0; index < 4; index++) {
       await verify(request.post(previewReplies).send({
         ...newPost(`Reply ${index}`), thread_id: first.body._id

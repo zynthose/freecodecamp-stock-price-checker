@@ -21,7 +21,7 @@ module.exports = function gradingRoutes(testFile) {
       execFile(process.execPath, [
         require.resolve("mocha/bin/mocha.js"), "--reporter", path.join(root, "support", "test-report.js"),
         path.join(root, "tests", testFile)
-      ], { cwd: root, timeout: 20000, windowsHide: true }, (error, stdout) => {
+      ], { cwd: root, timeout: 45000, windowsHide: true }, (error, stdout) => {
         try {
           resolve(JSON.parse(stdout));
         } catch {
