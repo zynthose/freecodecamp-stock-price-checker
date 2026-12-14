@@ -9,7 +9,15 @@ const { expect } = chai;
 describe("Functional Tests", function () {
   this.timeout(15000);
 
-  after(() => app.listener?.close());
+  let realFetch;
+  before(() => {
+    realFetch = global.fetch;
+    global.fetch = async url => {
+      const symbol = new URL(url).pathname.split("/")[3];
+      return Response.json({ symbol, latestPrice: { GOOG: 100, TSLA: 200 }[symbol] });
+    };
+  });
+  after(() => { global.fetch = realFetch; });
 
   it("Viewing one stock", async () => {
     const response = await request(app).get("/api/stock-prices?stock=GOOG");
